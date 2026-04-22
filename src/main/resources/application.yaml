@@ -1,0 +1,86 @@
+spring:
+  application:
+    name: marketplace
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/marketplace
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: ${CATEGORIES_CACHE_TTL}
+
+  kafka:
+    bootstrap-servers: kafka-1:9092,kafka-2:9092,kafka-3:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        delivery.timeout.ms: 20000 # максимальное время на повторы отправки. сколько по времени ждём акнолеждмент от всех инсинк реплик
+        linger.ms: 0
+        request.timeout.ms: 10000 # как долго ждём акноледжмент отправив сообщение. потом таймаут и делаем ритрай
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      group-id: notification-group
+
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 40MB
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+minio:
+  bucket: ${MINIO_BUCKET}
+  internalUrl: ${MINIO_INTERNAL_URL:${MINIO_URL}}
+  publicUrl: ${MINIO_PUBLIC_URL:${MINIO_URL}}
+  region: ${MINIO_REGION:us-east-1}
+  accessKey: ${MINIO_ACCESS_KEY}
+  secretKey: ${MINIO_SECRET_KEY}
+
+app:
+  cache:
+    known-sub-ttl: ${KNOWN_SUB_TTL}
+  leaderboard:
+    daily-reset-cron: ${LEADERBOARD_DAILY_RESET_CRON}
+    daily-reset-zone: ${LEADERBOARD_DAILY_RESET_ZONE}
